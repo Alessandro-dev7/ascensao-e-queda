@@ -1,0 +1,12 @@
+# Arquivos gerados na compilação (Makefile / MinGW / GCC)
+build/
+*.o
+*.obj
+*.exe
+*.out
+
+# Arquivos temporários e de sistema (opcional)
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
