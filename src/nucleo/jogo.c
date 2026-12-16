@@ -24,6 +24,8 @@ void jogo_inicializar(Jogo *j) {
     j->tem_advogado = 0;
     j->rota_fuga = 0;
     j->delatou = 0;
+    j->dinheiro_escondido = 0;
+    j->tentou_fugir = 0;
 
     // Nenhum final definido no início da partida
     j->final_escolhido = FINAL_INDEFINIDO;
