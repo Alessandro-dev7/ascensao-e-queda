@@ -6,11 +6,20 @@ int fase2_terminou(const Jogo *j) {
     if (j == NULL) {
         return 1;
     }
+    if (j->cerco >= FASE2_CERCO_MAXIMO) {
+        return 1;
+    }
+    if (j->dia - j->dia_virada >= FASE2_MAXIMO_DIAS) {
+        return 1;
+    }
+    if (j->delatou) {
+        return 1;
+    }
+    if (j->tentou_fugir) {
+        return 1;
+    }
 
-    return j->cerco >= FASE2_CERCO_MAXIMO ||
-           j->dia > FASE2_MAXIMO_DIAS ||
-           j->delatou != 0 ||
-           j->rota_fuga != 0;
+    return 0;
 }
 
 void fase2_turno(Jogo *j) {
