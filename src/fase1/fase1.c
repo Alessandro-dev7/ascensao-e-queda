@@ -65,7 +65,6 @@ int abrir_empresa(Jogo *j){
 }
 
 int lavar_dinheiro(Jogo *j){
-<<<<<<< HEAD
     int lim_dia = LIMITE_LAVAGEM_EMPRESA * j->empresas;
 
     if(j->dinheiro_sujo <= 0){
@@ -73,15 +72,13 @@ int lavar_dinheiro(Jogo *j){
         return ACAO_BARRADA;
     }
 
+    if(lim_dia <= MIN_LAVAGEM_EMPRESA){
+        printf("Você precisa de pelo menos uma empresa para lavar dinheiro\n");
+        return ACAO_BARRADA;
+    }
+
     printf("O quanto você deseja lavar? (Limite diario: %d): ", lim_dia);
-    int dinheiro;
-    int lavagem = ui_ler_inteiro(dinheiro, MIN_LAVAGEM_EMPRESA, lim_dia); 
-=======
-     int lim_dia = LIMITE_LAVAGEM_EMPRESA * j->empresas;
-     int lavagem;
-     printf("O quanto você deseja lavar? ");
-     ui_ler_inteiro(lavagem, GANHO_MIN, GANHO_MAX);
->>>>>>> origin
+    int lavagem = ui_ler_inteiro(NULL, MIN_LAVAGEM_EMPRESA + 1, lim_dia);
      
     if(lavagem <= MIN_LAVAGEM_EMPRESA){
         printf("Valor inválido para a lavagem de dinheiro\n");
@@ -107,21 +104,12 @@ int lavar_dinheiro(Jogo *j){
 // controlar o tempo de duração da fase 1 (acaba se dia > 15 ou suspeita >= 100)
 int fase1_terminou(const Jogo *j){
     if(j == NULL)
-<<<<<<< HEAD
         return ACAO_BARRADA;
 
     if(j->dia > DIA_MAX_FASE1 || j->suspeita >= MAX_SUSPEITA)
         return ACAO_REALIZADA;
 
     return ACAO_BARRADA;
-=======
-        return 0;
-    else{
-        if(j->dia > DIA_MAX_FASE1 || j->suspeita >= MAX_SUSPEITA)
-             return 1;
-        else{return 0;}
-    }
->>>>>>> origin
 }
 
 /* 
@@ -136,7 +124,7 @@ void fase1_turno(Jogo *j) {
     ui_mostrar_status(j);
     
     int realizou = ACAO_BARRADA;
-    int escolha_valida = 0;
+    int escolha;
 
     while(realizou == ACAO_BARRADA){
         printf("\nO que você deseja fazer?\n");
@@ -146,10 +134,9 @@ void fase1_turno(Jogo *j) {
         printf("4 - Abrir empresa\n");
         printf("5 - Lavar dinheiro\n");
         
-        int escolha;
-        escolha_valida = ui_ler_inteiro(escolha, 1, 5);
+        escolha = ui_ler_inteiro("Escolha", 1, 5);
      
-        switch(escolha_valida){
+        switch(escolha){
             case 1:
                 realizou = fica_quieto(j);
                 break;
@@ -172,7 +159,7 @@ void fase1_turno(Jogo *j) {
     }
 
     // Se a suspeita não estourou e o jogador não ficou quieto, 40% de chance de evento
-    if(j->suspeita < MAX_SUSPEITA && escolha_valida != 1){
+    if(j->suspeita < MAX_SUSPEITA && escolha != 1){
         if(sortear_valor(1, 100) <= 40){
             eventos_sortear(j);
             j->suspeita = limitar_valor(MIN_SUSPEITA, j->suspeita, MAX_SUSPEITA);
