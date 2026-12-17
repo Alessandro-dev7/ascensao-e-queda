@@ -36,6 +36,8 @@ typedef struct {
     int tem_advogado;
     int rota_fuga;
     int delatou;
+    int dinheiro_escondido;
+    int tentou_fugir;
 
     // Resultado final da partida
     Final final_escolhido;

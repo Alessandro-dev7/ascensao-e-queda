@@ -65,6 +65,7 @@ int abrir_empresa(Jogo *j){
 }
 
 int lavar_dinheiro(Jogo *j){
+<<<<<<< HEAD
     int lim_dia = LIMITE_LAVAGEM_EMPRESA * j->empresas;
 
     if(j->dinheiro_sujo <= 0){
@@ -75,6 +76,12 @@ int lavar_dinheiro(Jogo *j){
     printf("O quanto você deseja lavar? (Limite diario: %d): ", lim_dia);
     int dinheiro;
     int lavagem = ui_ler_inteiro(dinheiro, MIN_LAVAGEM_EMPRESA, lim_dia); 
+=======
+     int lim_dia = LIMITE_LAVAGEM_EMPRESA * j->empresas;
+     int lavagem;
+     printf("O quanto você deseja lavar? ");
+     ui_ler_inteiro(lavagem, GANHO_MIN, GANHO_MAX);
+>>>>>>> origin
      
     if(lavagem <= MIN_LAVAGEM_EMPRESA){
         printf("Valor inválido para a lavagem de dinheiro\n");
@@ -100,12 +107,21 @@ int lavar_dinheiro(Jogo *j){
 // controlar o tempo de duração da fase 1 (acaba se dia > 15 ou suspeita >= 100)
 int fase1_terminou(const Jogo *j){
     if(j == NULL)
+<<<<<<< HEAD
         return ACAO_BARRADA;
 
     if(j->dia > DIA_MAX_FASE1 || j->suspeita >= MAX_SUSPEITA)
         return ACAO_REALIZADA;
 
     return ACAO_BARRADA;
+=======
+        return 0;
+    else{
+        if(j->dia > DIA_MAX_FASE1 || j->suspeita >= MAX_SUSPEITA)
+             return 1;
+        else{return 0;}
+    }
+>>>>>>> origin
 }
 
 /* 
