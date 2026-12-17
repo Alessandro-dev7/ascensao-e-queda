@@ -103,7 +103,7 @@ static int abrir_empresa(Jogo *j){
     }
 }
 
-static lavar_dinheiro(Jogo *j){
+int lavar_dinheiro(Jogo *j){
      int lim_dia = LIMITE_LAVAGEM_EMPRESA * j->empresas;
      int lavagem;
      printf("O quanto você deseja lavar? ");
@@ -140,7 +140,7 @@ int fase1_terminou(const Jogo *j){
     if(j == NULL)
         return 0;
     else{
-        if(j->dia >= DIA_MAX_FASE1 || j->suspeita >= MAX_SUSPEITA)
+        if(j->dia > DIA_MAX_FASE1 || j->suspeita >= MAX_SUSPEITA)
              return 1;
         else{return 0;}
     }

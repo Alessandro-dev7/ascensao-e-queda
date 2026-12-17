@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stddef.h>
 #include "fase2.h"
+#include "ui.h"
 
 int fase2_terminou(const Jogo *j) {
     if (j == NULL) {
@@ -22,9 +23,82 @@ int fase2_terminou(const Jogo *j) {
     return 0;
 }
 
+/* So escreve as opcoes na tela. Nao le, nao testa e nao muda a ficha. */
+static void fase2_mostrar_menu(void) {
+    printf("O que voce vai fazer?\n");
+    printf("1 - Subornar autoridade [precisa: %d contato, %d limpos]\n",
+           FASE2_CONTATOS_MINIMOS_SUBORNO, FASE2_CUSTO_SUBORNO);
+    printf("2 - Contratar advogado [precisa: %d limpos, uma vez]\n",
+           FASE2_CUSTO_ADVOGADO);
+    printf("3 - Preparar rota de fuga [precisa: %d limpos, %d empresa]\n",
+           FASE2_CUSTO_ROTA_FUGA, FASE2_EMPRESAS);
+    printf("4 - Esconder dinheiro sujo [precisa: %d contatos]\n",
+           FASE2_CONTATOS_MINIMOS_ESCONDER);
+    printf("5 - Propor delacao [precisa: %d contatos, %d provas]\n",
+           FASE2_CONTATOS_MINIMOS_DELACAO, FASE2_PROVAS_MINIMAS);
+    printf("6 - Tentar fugir agora\n");
+    printf("7 - Esperar\n");
+}
+
+/* Liga o numero escolhido a acao e devolve a resposta dela. */
+static int fase2_executar_acao(Jogo *j, int opcao) {
+    switch (opcao) {
+        case 1:
+            return fase2_subornar(j);
+        case 2:
+            return fase2_contratar_advogado(j);
+        case 3:
+            return fase2_preparar_fuga(j);
+        case 4:
+            return fase2_esconder_dinheiro_sujo(j);
+        case 5:
+            return fase2_delatar(j);
+        case 6:
+            return fase2_tentar_fugir(j);
+        case 7:
+            return fase2_esperar(j);
+        default:
+            return ACAO_BARRADA;
+    }
+}
+
+/* Uma chamada desta funcao = um dia de fuga. */
 void fase2_turno(Jogo *j) {
-    (void)j;
-    // TODO: implementar o fluxo do turno da Fase 2.
+    int resultado;
+
+    if (j == NULL) {
+        return;
+    }
+
+    j->cerco += FASE2_INCREMENTO_DIARIO_CERCO;
+    if (j->cerco > FASE2_CERCO_MAXIMO) {
+        j->cerco = FASE2_CERCO_MAXIMO;
+    }
+    printf("\nO cerco apertou: +%d (agora %d/%d)\n",
+           FASE2_INCREMENTO_DIARIO_CERCO, j->cerco, FASE2_CERCO_MAXIMO);
+
+    if (fase2_terminou(j)) {
+        printf("A policia chegou ate voce.\n");
+        j->fase = FIM;
+        return;
+    }
+
+    do {
+        ui_mostrar_status(j);
+        fase2_mostrar_menu();
+        int opcao = ui_ler_inteiro("Escolha", FASE2_PRIMEIRA_OPCAO,
+                                   FASE2_ULTIMA_OPCAO);
+        resultado = fase2_executar_acao(j, opcao);
+    } while (resultado == ACAO_BARRADA);
+
+    if (j->cerco < 0) {
+        j->cerco = 0;
+    }
+
+    j->dia++;
+    if (fase2_terminou(j)) {
+        j->fase = FIM;
+    }
 }
 
 int fase2_subornar(Jogo *j) {
@@ -50,7 +124,7 @@ int fase2_subornar(Jogo *j) {
 
 int fase2_contratar_advogado(Jogo *j) {
     if (j->tem_advogado){
-        printf("Você ja tem advogado.\n");
+        printf("Voce ja tem advogado.\n");
         return ACAO_BARRADA;
     }
     if (j->dinheiro_limpo < FASE2_CUSTO_ADVOGADO) {
@@ -97,7 +171,7 @@ int fase2_esconder_dinheiro_sujo(Jogo *j) {
         return ACAO_BARRADA;
     }
     if (j->contatos < FASE2_CONTATOS_MINIMOS_ESCONDER) {
-        printf("Voce precisa de pelo menos %d contato para esconder dinheiro\n", FASE2_CONTATOS_MINIMOS_ESCONDER);
+        printf("Voce precisa de pelo menos %d contatos para esconder dinheiro\n", FASE2_CONTATOS_MINIMOS_ESCONDER);
         return ACAO_BARRADA;
     }
     if (j->dinheiro_escondido > 0) {
