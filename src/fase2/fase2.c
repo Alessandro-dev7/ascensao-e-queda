@@ -62,6 +62,26 @@ static int fase2_executar_acao(Jogo *j, int opcao) {
     }
 }
 
+/* Aplica a apreensao e encerra a fase uma vez. */
+static void fase2_encerrar(Jogo *j) {
+    int aumento;
+
+    if (j == NULL || j->fase == FIM) {
+        return;
+    }
+
+    aumento = (j->dinheiro_sujo / FASE2_DINHEIRO_POR_APREENSAO) *
+              FASE2_INCREMENTO_APREENSAO;
+    j->cerco += aumento;
+    if (j->cerco > FASE2_CERCO_MAXIMO) {
+        j->cerco = FASE2_CERCO_MAXIMO;
+    }
+
+    printf("Apreensao: +%d de cerco pelo dinheiro sujo. Cerco final: %d/%d\n",
+           aumento, j->cerco, FASE2_CERCO_MAXIMO);
+    j->fase = FIM;
+}
+
 /* Uma chamada desta funcao = um dia de fuga. */
 void fase2_turno(Jogo *j) {
     int resultado;
@@ -79,7 +99,7 @@ void fase2_turno(Jogo *j) {
 
     if (fase2_terminou(j)) {
         printf("A policia chegou ate voce.\n");
-        j->fase = FIM;
+        fase2_encerrar(j);
         return;
     }
 
@@ -97,7 +117,7 @@ void fase2_turno(Jogo *j) {
 
     j->dia++;
     if (fase2_terminou(j)) {
-        j->fase = FIM;
+        fase2_encerrar(j);
     }
 }
 
@@ -176,6 +196,11 @@ int fase2_esconder_dinheiro_sujo(Jogo *j) {
     }
     if (j->dinheiro_escondido > 0) {
         printf("Voce ja escondeu dinheiro uma vez.\n");
+        return ACAO_BARRADA;
+    }
+
+    if (j->dinheiro_sujo * FASE2_PERCENTUAL_ESCONDER_SUJO / 100 <= 0) {
+        printf("O valor escondido seria zero; acao barrada.\n");
         return ACAO_BARRADA;
     }
 
